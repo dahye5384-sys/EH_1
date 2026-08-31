@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>AI로 줄이는 우리 원 반복업무 · 실습지</title>
+<style>
+  :root{
+    --primary:#2F6F6B;
+    --primary-dark:#1F4E4B;
+    --accent:#D96C4B;
+    --text:#222B2B;
+    --gray:#6B7373;
+    --card:#F7F7F8;
+    --line:#DDE3E2;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","맑은 고딕",sans-serif;
+    color:var(--text);
+    background:var(--white);
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  header.top{
+    background:var(--primary-dark);
+    color:var(--white);
+    padding:20px 18px 16px;
+  }
+  header.top h1{
+    margin:0 0 4px;
+    font-size:1.35rem;
+    font-weight:800;
+  }
+  header.top p{
+    margin:0;
+    font-size:0.85rem;
+    color:#CFE3E0;
+  }
+  nav.tabs{
+    display:flex;
+    overflow-x:auto;
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:10;
+    -webkit-overflow-scrolling:touch;
+  }
+  nav.tabs button{
+    flex:0 0 auto;
+    padding:12px 16px;
+    font-size:0.85rem;
+    font-weight:700;
+    border:none;
+    background:transparent;
+    color:var(--gray);
+    border-bottom:3px solid transparent;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  nav.tabs button.active{
+    color:var(--primary);
+    border-bottom-color:var(--primary);
+  }
+  main{
+    max-width:720px;
+    margin:0 auto;
+    padding:20px 16px 60px;
+  }
+  section.panel{ display:none; }
+  section.panel.active{ display:block; }
+  h2.section-title{
+    font-size:1.15rem;
+    font-weight:800;
+    margin:4px 0 6px;
+  }
+  p.section-desc{
+    font-size:0.88rem;
+    color:var(--gray);
+    margin:0 0 18px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .task-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .task-item:last-child{ border-bottom:none; }
+  .task-item input[type=checkbox]{
+    width:20px; height:20px; flex:0 0 20px; margin-top:2px;
+    accent-color:var(--primary);
+  }
+  .task-item label{ font-size:0.95rem; }
+  .add-row{ display:flex; gap:8px; margin-top:12px; }
+  .add-row input[type=text]{ flex:1; }
+  label.field-label{
+    display:block;
+    font-size:0.82rem;
+    font-weight:700;
+    color:var(--primary);
+    margin:14px 0 6px;
+  }
+  input[type=text], textarea, select{
+    width:100%;
+    font-size:0.95rem;
+    font-family:inherit;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    background:var(--white);
+    color:var(--text);
+  }
+  textarea{ resize:vertical; min-height:70px; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:4px; }
+  .chip{
+    padding:9px 14px;
+    border-radius:20px;
+    border:1.5px solid var(--line);
+    background:var(--white);
+    font-size:0.85rem;
+    font-weight:700;
+    color:var(--text);
+    cursor:pointer;
+  }
+  .chip.selected{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:var(--white);
+  }
+  .btn{
+    display:inline-block;
+    padding:12px 20px;
+    border-radius:6px;
+    border:none;
+    font-size:0.95rem;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .btn-primary{ background:var(--primary); color:var(--white); width:100%; margin-top:14px; }
+  .btn-outline{ background:var(--white); color:var(--primary); border:1.5px solid var(--primary); }
+  .btn-accent{ background:var(--accent); color:var(--white); }
+  .output-box{
+    margin-top:16px;
+    background:var(--primary-dark);
+    color:var(--white);
+    border-radius:6px;
+    padding:14px;
+    font-size:0.9rem;
+    white-space:pre-wrap;
+    min-height:60px;
+    line-height:1.6;
+  }
+  .output-actions{ display:flex; gap:8px; margin-top:10px; }
+  .output-actions button{ flex:1; }
+  .copy-msg{
+    font-size:0.8rem;
+    color:var(--primary);
+    font-weight:700;
+    margin-top:6px;
+    height:1.1em;
+  }
+  .checklist-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .checklist-item:last-child{ border-bottom:none; }
+  .checklist-item input{ width:22px; height:22px; flex:0 0 22px; margin-top:2px; accent-color:var(--primary); }
+  .checklist-item .ct-title{ font-weight:700; font-size:0.95rem; }
+  .checklist-item .ct-sub{ font-size:0.78rem; color:var(--gray); margin-top:2px; }
+  .warn-box{
+    background:#FBEFEC;
+    border:1px solid var(--accent);
+    border-radius:6px;
+    padding:14px 16px;
+    font-size:0.85rem;
+    margin-bottom:16px;
+  }
+  .warn-box b{ color:var(--accent); }
+  .note{
+    font-size:0.78rem;
+    color:var(--gray);
+    font-style:italic;
+    margin-top:10px;
+  }
+  footer.bottom{
+    text-align:center;
+    padding:24px 16px 40px;
+    font-size:0.75rem;
+    color:var(--gray);
+  }
+  @media(min-width:600px){
+    header.top{ padding:26px 24px 20px; }
+    header.top h1{ font-size:1.6rem; }
+    main{ padding:26px 24px 70px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>AI로 줄이는 우리 원 반복업무</h1>
+  <p>어린이집 교사 워크숍 실습지 · 오프라인에서도 작동합니다</p>
+</header>
+
+<nav class="tabs" id="tabNav">
+  <button data-tab="t1" class="active">1. 업무진단</button>
+  <button data-tab="t2">2. 알림장·관찰일지</button>
+  <button data-tab="t3">3. 검증체크</button>
+  <button data-tab="t4">4. 교육계획안</button>
+  <button data-tab="t5">5. 내 프롬프트</button>
+</nav>
+
+<main>
+
+  <!-- SECTION 1 -->
+  <section class="panel active" id="t1">
+    <h2 class="section-title">나의 반복업무 진단</h2>
+    <p class="section-desc">어제 하루를 떠올리며, 반복해서 썼던 문서·문구에 표시해보세요. 정답은 없습니다.</p>
+    <div class="card" id="taskList">
+      <div class="task-item"><input type="checkbox"><label>알림장 · 학부모 안내 문구 작성</label></div>
+      <div class="task-item"><input type="checkbox"><label>관찰일지 · 발달 기록 작성</label></div>
+      <div class="task-item"><input type="checkbox"><label>주간 · 월간 교육계획안 작성</label></div>
+      <div class="task-item"><input type="checkbox"><label>안전점검 · 행정서류 반복 입력</label></div>
+      <div class="task-item"><input type="checkbox"><label>사진 정리 · 포트폴리오 구성</label></div>
+      <div class="add-row">
+        <input type="text" id="customTask" placeholder="직접 추가해보세요">
+        <button class="btn btn-outline" onclick="addTask()">추가</button>
+      </div>
+    </div>
+    <label class="field-label">오늘 자동화해보고 싶은 업무 1~2개</label>
+    <textarea id="myFocus" placeholder="예: 매일 쓰는 알림장 문구를 더 빨리 만들고 싶다"></textarea>
+    <p class="note">※ 이 페이지의 내용은 저장되지 않습니다. 워크숍이 끝나기 전 5번 탭에 최종 내용을 정리해 다운로드하세요.</p>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="panel" id="t2">
+    <h2 class="section-title">프롬프트 실습장 · 알림장 / 관찰일지</h2>
+    <p class="section-desc">계절 또는 활동을 고르고 간단한 메모를 넣으면, AI에게 보낼 프롬프트를 만들어드립니다.</p>
+
+    <label class="field-label">1) 종류 선택</label>
+    <div class="chip-row" id="kindChips">
+      <div class="chip selected" data-kind="알림장">알림장</div>
+      <div class="chip" data-kind="관찰일지">관찰일지</div>
+    </div>
+
+    <label class="field-label">2) 계절별 상황 (선택)</label>
+    <div class="chip-row" id="seasonChips">
+      <div class="chip" data-val="봄 · 소풍/꽃놀이">봄</div>
+      <div class="chip" data-val="여름 · 물놀이/안전">여름</div>
+      <div class="chip" data-val="가을 · 현장학습">가을</div>
+      <div class="chip" data-val="겨울 · 방한/실내활동">겨울</div>
+    </div>
+
+    <label class="field-label">3) 활동별 상황 (선택)</label>
+    <div class="chip-row" id="activityChips">
+      <div class="chip" data-val="미술활동(작품 소개)">미술활동</div>
+      <div class="chip" data-val="바깥놀이(신체활동)">바깥놀이</div>
+      <div class="chip" data-val="역할놀이(사회성 발달)">역할놀이</div>
+      <div class="chip" data-val="조작놀이(소근육 발달)">조작놀이</div>
+    </div>
+
+    <label class="field-label">4) 오늘의 메모 (아이 실명·연락처는 쓰지 마세요)</label>
+    <textarea id="memoInput" placeholder="예: 블록놀이 몰입, 친구랑 나눠 씀 / 또는: 물놀이 안내, 다음주 화요일, 여벌옷 준비"></textarea>
+
+    <label class="field-label">5) 말투</label>
+    <div class="chip-row" id="toneChips">
+      <div class="chip selected" data-val="다정하고 따뜻한 존댓말">다정한 존댓말</div>
+      <div class="chip" data-val="간결하고 정중한 안내문 말투">간결한 안내문</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="generatePrompt()">프롬프트 만들기</button>
+    <div class="output-box" id="promptOutput">여기에 완성된 프롬프트가 표시됩니다.</div>
+    <div class="output-actions">
+      <button class="btn btn-outline" onclick="copyText('promptOutput','msg2')">복사하기</button>
+      <button class="btn btn-accent" onclick="sendToNote('promptOutput')">5번 노트로 보내기</button>
+    </div>
+    <div class="copy-msg" id="msg2"></div>
+    <p class="note">완성된 프롬프트는 선생님이 쓰는 AI 챗봇(예: ChatGPT, 챗봇 앱 등)에 붙여넣어 초안을 받아보세요. 결과는 반드시 3번 탭 체크리스트로 검증한 뒤 사용합니다.</p>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="panel" id="t3">
+    <h2 class="section-title">AI 초안 검증 체크리스트</h2>
+    <p class="section-desc">AI가 만든 초안을 학부모·기록으로 사용하기 전, 아래 4가지를 확인하세요.</p>
+    <div class="card">
+      <div class="checklist-item">
+        <input type="checkbox">
+        <div><div class="ct-title">아이 개인정보가 그대로 노출되지 않았는가</div><div class="ct-sub">이름 · 생년월일 · 연락처 등</div></div>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox">
+        <div><div class="ct-title">실제로 관찰하지 않은 내용이 지어내어지지 않았는가</div><div class="ct-sub">AI가 없는 사실을 추가하지 않았는지</div></div>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox">
+        <div><div class="ct-title">우리 원과 반의 말투 · 형식에 맞는가</div><div class="ct-sub">존댓말, 인사말, 반 이름 등</div></div>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox">
+        <div><div class="ct-title">학부모가 오해할 표현은 없는가</div><div class="ct-sub">과장 · 모호한 표현 점검</div></div>
+      </div>
+    </div>
+    <div class="warn-box">
+      <b>절대 입력 금지</b> — 아이 실명·생년월일, 보호자 연락처·주소, 아이 얼굴 사진, 가족의 개인적인 사정.<br>
+      대신 "민지", "○○반 남아, 4세"처럼 특정할 수 없는 표현으로 바꿔서 입력하세요.
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section class="panel" id="t4">
+    <h2 class="section-title">프롬프트 실습장 · 주간 교육계획안</h2>
+    <p class="section-desc">이번 주 주제와 활동 키워드를 넣으면, 계획안 초안을 위한 프롬프트를 만들어드립니다.</p>
+
+    <label class="field-label">반 · 연령</label>
+    <input type="text" id="planClass" placeholder="예: 해바라기반, 만 4세">
+
+    <label class="field-label">이번 주 주제</label>
+    <input type="text" id="planTopic" placeholder="예: 가을과 열매">
+
+    <label class="field-label">넣고 싶은 활동 키워드 (쉼표로 구분)</label>
+    <textarea id="planActivities" placeholder="예: 낙엽 관찰, 열매 그리기, 가을 노래, 바깥 산책"></textarea>
+
+    <button class="btn btn-primary" onclick="generatePlanPrompt()">프롬프트 만들기</button>
+    <div class="output-box" id="planOutput">여기에 완성된 프롬프트가 표시됩니다.</div>
+    <div class="output-actions">
+      <button class="btn btn-outline" onclick="copyText('planOutput','msg4')">복사하기</button>
+      <button class="btn btn-accent" onclick="sendToNote('planOutput')">5번 노트로 보내기</button>
+    </div>
+    <div class="copy-msg" id="msg4"></div>
+    <div class="warn-box" style="margin-top:16px;">
+      계획안 초안은 뼈대일 뿐입니다. 누리과정 목표·일과 운영과 맞는지, 연령에 적합한지는 반드시 선생님이 최종 확인합니다.
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section class="panel" id="t5">
+    <h2 class="section-title">나의 프롬프트 노트</h2>
+    <p class="section-desc">오늘 만든 프롬프트 중 다음 주에 실제로 써볼 것 1개를 정리하세요.</p>
+    <label class="field-label">최종 프롬프트</label>
+    <textarea id="finalPrompt" style="min-height:120px;" placeholder="2번 또는 4번 탭에서 '5번 노트로 보내기'를 누르면 여기에 채워집니다. 직접 수정해도 됩니다."></textarea>
+    <label class="field-label">다음 주 적용 계획 (언제, 어떤 업무에 써볼지)</label>
+    <textarea id="finalPlan" placeholder="예: 매주 월요일 알림장 작성할 때 먼저 사용해보기"></textarea>
+    <button class="btn btn-primary" onclick="downloadNote()">내 노트 다운로드 (텍스트 파일)</button>
+    <p class="note">다운로드한 파일은 다음 주 업무에서 그대로 참고자료로 사용하세요. 이 페이지를 새로고침하면 내용이 사라지니, 꼭 다운로드해두세요.</p>
+  </section>
+
+</main>
+
+<footer class="bottom">AI 활용 워크숍 실습지 · 참가자 입력 내용은 서버에 저장되지 않습니다</footer>
+
+<script>
+  // Tabs
+  const tabBtns = document.querySelectorAll('nav.tabs button');
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // Section1: add custom task
+  function addTask(){
+    const input = document.getElementById('customTask');
+    const val = input.value.trim();
+    if(!val) return;
+    const list = document.getElementById('taskList');
+    const row = document.createElement('div');
+    row.className = 'task-item';
+    row.innerHTML = '<input type="checkbox" checked><label>' + val.replace(/</g,'&lt;') + '</label>';
+    list.insertBefore(row, list.querySelector('.add-row'));
+    input.value = '';
+  }
+
+  // Chip toggles
+  function setupSingleSelectChips(containerId){
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        container.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+        chip.classList.add('selected');
+      });
+    });
+  }
+  function setupToggleChips(containerId){
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        chip.classList.toggle('selected');
+      });
+    });
+  }
+  setupSingleSelectChips('kindChips');
+  setupToggleChips('seasonChips');
+  setupToggleChips('activityChips');
+  setupSingleSelectChips('toneChips');
+
+  function getSelectedValues(containerId){
+    return Array.from(document.querySelectorAll('#'+containerId+' .chip.selected')).map(c=>c.dataset.val);
+  }
+  function getSelectedSingle(containerId, attr){
+    const el = document.querySelector('#'+containerId+' .chip.selected');
+    return el ? el.dataset[attr] : '';
+  }
+
+  function generatePrompt(){
+    const kind = getSelectedSingle('kindChips','kind') || '알림장';
+    const seasons = getSelectedValues('seasonChips');
+    const acts = getSelectedValues('activityChips');
+    const tone = getSelectedSingle('toneChips','val') || '다정하고 따뜻한 존댓말';
+    const memo = document.getElementById('memoInput').value.trim();
+
+    let situation = [...seasons, ...acts].join(', ');
+    if(!situation) situation = '(특정 상황 없음 — 일반 상황)';
+
+    const prompt =
+`다음 메모를 바탕으로 어린이집 ${kind}을(를) 작성해줘.
+
+[상황] ${situation}
+[메모] ${memo || '(메모를 입력해주세요)'}
+[톤앤매너] ${tone}
+[분량] 3~5문장, 학부모가 읽기 편한 길이
+[조건]
+- 메모에 없는 사실을 지어내지 마.
+- 아이 이름은 메모에 쓴 표현을 그대로 사용해줘.
+- 문장 끝에 자연스러운 인사말을 붙여줘.`;
+
+    document.getElementById('promptOutput').innerText = prompt;
+  }
+
+  function generatePlanPrompt(){
+    const cls = document.getElementById('planClass').value.trim() || '(반 이름/연령을 입력해주세요)';
+    const topic = document.getElementById('planTopic').value.trim() || '(이번 주 주제를 입력해주세요)';
+    const acts = document.getElementById('planActivities').value.trim() || '(활동 키워드를 입력해주세요)';
+
+    const prompt =
+`다음 정보를 바탕으로 어린이집 주간 교육계획안 초안을 만들어줘.
+
+[반/연령] ${cls}
+[이번 주 주제] ${topic}
+[넣고 싶은 활동 키워드] ${acts}
+[형식] 요일(월~금)별로 오전활동 / 바깥활동 / 오후활동을 구분해서 표로 정리
+[조건]
+- 실제 누리과정 발달영역과 자연스럽게 연결되도록 활동명을 다듬어줘.
+- 내가 준 키워드에 없는 새로운 활동을 임의로 추가하지 마.
+- 최종 확정 전에 내가 직접 검토할 것이라는 점을 감안해서 초안 형태로 만들어줘.`;
+
+    document.getElementById('planOutput').innerText = prompt;
+  }
+
+  function copyText(boxId, msgId){
+    const text = document.getElementById(boxId).innerText;
+    const msg = document.getElementById(msgId);
+    function done(){ msg.innerText = '복사되었습니다'; setTimeout(()=>msg.innerText='',1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  function sendToNote(boxId){
+    const text = document.getElementById(boxId).innerText;
+    document.getElementById('finalPrompt').value = text;
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelector('nav.tabs button[data-tab="t5"]').classList.add('active');
+    document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('t5').classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function downloadNote(){
+    const prompt = document.getElementById('finalPrompt').value.trim();
+    const plan = document.getElementById('finalPlan').value.trim();
+    const focus = document.getElementById('myFocus') ? document.getElementById('myFocus').value.trim() : '';
+    const content =
+`AI 활용 워크숍 · 나의 프롬프트 노트
+----------------------------------------
+[오늘 정한 자동화 대상 업무]
+${focus || '(작성 안 함)'}
+
+[최종 프롬프트]
+${prompt || '(작성 안 함)'}
+
+[다음 주 적용 계획]
+${plan || '(작성 안 함)'}
+----------------------------------------
+※ 아이 개인정보(실명, 생년월일, 연락처 등)를 AI에 입력하지 않도록 항상 확인하세요.
+`;
+    const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '나의_프롬프트_노트.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>
